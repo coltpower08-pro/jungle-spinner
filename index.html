@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jungle spinner</title>
-<meta name="claude:search" content="A kid-friendly jungle-themed random picker. Type 2 to 20 names or choices, then choose a spinning wheel, slot machine, plinko board, animal race, banana picker, dice or coin flip to choose one at random. Also has a two-player rock paper scissors game. Includes sounds, confetti, a winners list you can copy or save, and an option to take each winner off the list. Works like a prize wheel or decision spinner.">
+<meta name="claude:search" content="A kid-friendly jungle-themed random picker. Type 2 to 20 names or choices, then choose a spinning wheel, slot machine, plinko board, animal race, coconut picker, dice or coin flip to choose one at random. Includes sounds, confetti, a winners list you can copy or save, and an option to take each winner off the list. Works like a prize wheel or decision spinner.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jungle Spinner">
@@ -171,9 +171,8 @@
     <button class="tab" type="button" data-mode="slot" aria-pressed="false"><span class="ico" aria-hidden="true">🎰</span>Slots</button>
     <button class="tab" type="button" data-mode="plinko" aria-pressed="false"><span class="ico" aria-hidden="true">🐵</span>Plinko</button>
     <button class="tab" type="button" data-mode="race" aria-pressed="false"><span class="ico" aria-hidden="true">🏁</span>Race</button>
-    <button class="tab" type="button" data-mode="pick" aria-pressed="false"><span class="ico" aria-hidden="true">🍌</span>Banana</button>
+    <button class="tab" type="button" data-mode="pick" aria-pressed="false"><span class="ico" aria-hidden="true">🥥</span>Coconut</button>
     <button class="tab" type="button" data-mode="dice" aria-pressed="false"><span class="ico" aria-hidden="true">🎲</span>Dice</button>
-    <button class="tab" type="button" data-mode="rps" aria-pressed="false"><span class="ico" aria-hidden="true">✌️</span>RPS</button>
   </nav>
 
   <section class="card stage" aria-label="Game">
@@ -230,9 +229,9 @@
   var FONT = "'Fredoka','Baloo 2','Chalkboard SE','Marker Felt','Comic Sans MS',system-ui,sans-serif";
   var PALETTE = ['#ff8a1f', '#ffd23f', '#58c45a', '#34b6e8', '#e84a7a', '#9b6bdc', '#ff6b4a', '#2fb59b'];
   var ANIMALS = ['🦁', '🐯', '🐵', '🐘', '🦒', '🦜', '🐼', '🦓', '🐸', '🐢', '🦄', '🐊', '🦩', '🐨'];
-  var MODE_NAME = { wheel: 'Wheel', slot: 'Slots', plinko: 'Plinko', race: 'Race', pick: 'Banana', dice: 'Dice', rps: 'Rock Paper Scissors' };
-  var MODE_ICON = { wheel: '🎡', slot: '🎰', plinko: '🐵', race: '🏁', pick: '🍌', dice: '🎲', rps: '✌️' };
-  var GO_LABEL = { wheel: 'SPIN!', slot: 'PULL!', plinko: 'DROP!', race: 'GO!', pick: 'SHUFFLE!', dice: 'ROLL!', rps: 'SHOOT!' };
+  var MODE_NAME = { wheel: 'Wheel', slot: 'Slots', plinko: 'Plinko', race: 'Race', pick: 'Coconut', dice: 'Dice' };
+  var MODE_ICON = { wheel: '🎡', slot: '🎰', plinko: '🐵', race: '🏁', pick: '🥥', dice: '🎲' };
+  var GO_LABEL = { wheel: 'SPIN!', slot: 'PULL!', plinko: 'DROP!', race: 'GO!', pick: 'SHUFFLE!', dice: 'ROLL!' };
   var EXAMPLE = ['Lion', 'Monkey', 'Elephant', 'Parrot', 'Giraffe', 'Zebra'];
 
   var $ = function (s) { return document.querySelector(s); };
@@ -608,7 +607,7 @@
       rrect(c, -w / 2, -h / 2, w, h, 16); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#e84a7a'; c.stroke();
       c.font = '700 ' + clamp(h * .3, 14, 28) + 'px ' + FONT; c.textAlign = 'center';
       c.fillStyle = '#2b1a0a'; c.fillText(fitText(c, items[cu.item], w - 16), 0, h * .12);
-      c.font = (h * .34) + 'px ' + FONT; c.fillText('🍌', 0, -h * .26);
+      c.font = (h * .34) + 'px ' + FONT; c.fillText('⭐', 0, -h * .26);
       c.restore();
     }
   }
@@ -687,51 +686,6 @@
     });
   }
 
-  /* ---------- ROCK PAPER SCISSORS ---------- */
-  var HANDS = ['✊', '✋', '✌️'], HN = ['Rock', 'Paper', 'Scissors'];
-  var rps = { l: 0, r: 0, up: 0, shown: false, win: '', label: 'Ready?' };
-  function drawRps(c) {
-    var cw = W * .42, ch = H * .66, y = H * .24;
-    var bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff1b8'); bg.addColorStop(1, '#ffe48a');
-    rrect(c, 0, 0, W, H, 18); c.fillStyle = bg; c.fill();
-    c.font = '700 ' + clamp(W * .07, 18, 30) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#fff'; c.strokeText(rps.label, W / 2, H * .11); c.fillStyle = '#7a3e12'; c.fillText(rps.label, W / 2, H * .11);
-    [['l', W * .04, 'Player 1', '#34b6e8'], ['r', W * .54, 'Player 2', '#e84a7a']].forEach(function (pl) {
-      var x = pl[1], won = rps.shown && rps.win === pl[0];
-      rrect(c, x, y, cw, ch, 22); c.fillStyle = '#fff'; c.fill(); c.lineWidth = won ? 9 : 5; c.strokeStyle = won ? '#ffb400' : pl[3]; c.stroke();
-      c.font = '700 ' + clamp(W * .045, 14, 22) + 'px ' + FONT; c.fillStyle = pl[3]; c.fillText(pl[2], x + cw / 2, y + ch * .12);
-      var hand = rps.shown ? HANDS[rps[pl[0]]] : HANDS[0], off = rps.shown ? 0 : -rps.up * ch * .12;
-      c.save(); c.translate(x + cw / 2, y + ch * .5 + off); if (pl[0] === 'r') c.scale(-1, 1);
-      c.font = (cw * .62) + 'px ' + FONT; c.fillStyle = '#000'; c.fillText(hand, 0, 0); c.restore();
-      if (rps.shown) { c.font = '700 ' + clamp(W * .05, 15, 24) + 'px ' + FONT; c.fillStyle = '#2b1a0a'; c.fillText(HN[rps[pl[0]]], x + cw / 2, y + ch * .88); }
-    });
-  }
-  function runRps() {
-    return new Promise(function (resolve) {
-      var l = randInt(3), r = randInt(3), beat = 650, t0 = performance.now(), lastB = -1, shownAt = 0;
-      rps.shown = false; rps.win = ''; rps.label = 'Ready?';
-      (function frame(now) {
-        var t = now - t0;
-        if (t < beat * 3) {
-          var b = Math.floor(t / beat); if (b !== lastB) { lastB = b; rps.label = HN[b] + '!'; blip(300 + b * 90, .12, 'square', .08); }
-          rps.up = Math.sin(((t % beat) / beat) * Math.PI);
-          draw(); requestAnimationFrame(frame);
-        } else if (t < beat * 3 + 450) {
-          if (rps.label !== 'SHOOT!') { rps.label = 'SHOOT!'; blip(880, .2, 'square', .12); }
-          rps.up = Math.sin(((t - beat * 3) / 450) * Math.PI * 2) * .6; draw(); requestAnimationFrame(frame);
-        } else {
-          if (!rps.shown) {
-            rps.l = l; rps.r = r; rps.shown = true; rps.up = 0;
-            rps.win = l === r ? '' : ((l - r + 3) % 3 === 1 ? 'l' : 'r');
-            rps.label = l === r ? 'Tie! Go again!' : (rps.win === 'l' ? 'Player 1 wins!' : 'Player 2 wins!');
-            shownAt = now; draw();
-          }
-          if (now - shownAt < 500) requestAnimationFrame(frame); else resolve({ l: l, r: r });
-        }
-      })(t0);
-    });
-  }
-
   /* ---------- draw dispatch ---------- */
   function draw() {
     var c = cv.getContext('2d'); if (!c) return;
@@ -744,8 +698,7 @@
     else if (state.mode === 'plinko') drawPlinko(c, items);
     else if (state.mode === 'race') drawRace(c, items);
     else if (state.mode === 'pick') drawPick(c, items);
-    else if (state.mode === 'dice') drawDice(c, items);
-    else drawRps(c);
+    else drawDice(c, items);
   }
 
   /* ---------- UI state ---------- */
@@ -755,10 +708,9 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
   }
   function refresh() {
-    var p = parse(), n = p.items.length, ok = n >= 2 || state.mode === 'rps';
+    var p = parse(), n = p.items.length, ok = n >= 2;
     hint.className = 'hint';
     if (busy) hint.textContent = 'Here we go!';
-    else if (state.mode === 'rps') hint.textContent = 'Two players, one round. Ready?';
     else if (n < 2) {
       hint.textContent = state.removed.length && n <= 1 && p.total <= 1 ? "That's everyone! Tap “Put everyone back” to play again." : 'Add at least 2 choices to play.';
       hint.classList.add('bad');
@@ -798,19 +750,8 @@
   /* ---------- play ---------- */
   async function go() {
     if (busy) return;
-    var p = parse(); if (p.items.length < 2 && state.mode !== 'rps') return;
+    var p = parse(); if (p.items.length < 2) return;
     busy = true; audio(); refresh();
-    if (state.mode === 'rps') {
-      var rr = null;
-      try { rr = await runRps(); } catch (e) {}
-      busy = false; refresh();
-      if (!rr || rr.l === rr.r) { toast("It's a tie! Shoot again."); draw(); return; }
-      var lw = (rr.l - rr.r + 3) % 3 === 1, wi = lw ? rr.l : rr.r, li = lw ? rr.r : rr.l, who = lw ? 'Player 1' : 'Player 2';
-      state.results.push({ name: who + ' (' + HN[wi] + ' beats ' + HN[li] + ')', mode: 'rps', t: Date.now() });
-      pending = null; save(); renderWinners();
-      showWinner(who + ' wins!', HN[wi] + ' beats ' + HN[li].toLowerCase() + '!');
-      return;
-    }
     var items = p.items, win = randInt(items.length);
     try {
       if (state.mode === 'wheel') await runWheel(items, win);
